@@ -1,0 +1,12 @@
+mh-2:
+  description: mh-2
+  interface_list:
+    lab01-l1: [ethernet-1/2]
+    lab01-l2: [ethernet-1/2]
+  lacp: true
+  lacp_interval: FAST
+  lag_id: lag2
+  mh_mode: all-active
+  min_links: 1
+  reload_delay: 60
+  vlan_tagging: true

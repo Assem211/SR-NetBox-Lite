@@ -1,0 +1,31 @@
+diff --git a/playbooks/roles/generate_netbox_underlay_intent/templates/generate_underlay_intent.j2 b/playbooks/roles/generate_netbox_underlay_intent/templates/generate_underlay_intent.j2
+index 9bccc89..a348b9d 100644
+--- a/playbooks/roles/generate_netbox_underlay_intent/templates/generate_underlay_intent.j2
++++ b/playbooks/roles/generate_netbox_underlay_intent/templates/generate_underlay_intent.j2
+@@ -40,7 +40,7 @@
+   {% if 'leaf' in hostvars[host].group_names %}
+             spines:
+               description: Peer-group for spine neighbors
+-              epvn:
++              evpn:
+                 admin_state: disable
+               ipv4:
+                 admin_state: enable
+@@ -50,7 +50,7 @@
+   {% elif 'spine' in hostvars[host].group_names %}
+             leafs:
+               description: Peer-group for leaf neighbors
+-              epvn:
++              evpn:
+                 admin_state: disable
+               ipv4:
+                 admin_state: enable
+@@ -67,7 +67,7 @@
+   {% elif 'dcgw' in hostvars[host].group_names %}
+             spines:
+               description: Peer-group for spine neighbors
+-              epvn:
++              evpn:
+                 admin_state: disable
+               ipv4:
+                 admin_state: enable

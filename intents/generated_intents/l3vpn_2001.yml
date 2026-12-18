@@ -1,0 +1,12 @@
+dc1-ipvrf-2001:
+  export_rt: 100:2001
+  external: true
+  external_export_rt: 64678:8888
+  external_id: 2001
+  external_import_rt: 64678:8888
+  id: 2001
+  import_rt: 100:2001
+  snet_list:
+  - {gw: 10.20.1.254/24, macvrf: dc1-macvrf-201}
+  - {gw: 10.20.2.254/24, macvrf: dc1-macvrf-202}
+  type: ip-vrf

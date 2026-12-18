@@ -1,0 +1,21 @@
+plugin: netbox.netbox.nb_inventory
+api_endpoint: http://127.0.0.1:8000/
+validate_certs: false
+interfaces: true
+config_context: true
+flatten_config_context: true
+query_filters:
+- role: leaf
+- role: spine
+- role: borderleaf
+- role: superspine
+- role: dcgw
+- platform: sros
+- platform: srl
+device_query_filters:
+- location_id: 1
+group_names_raw: true
+group_by:
+- device_roles
+- platforms
+timeout: 120

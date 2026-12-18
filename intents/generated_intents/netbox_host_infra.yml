@@ -1,0 +1,218 @@
+lab01-l1:
+  bfd:
+    interfaces:
+      ethernet-1/49.0: {admin_state: enable, desired_min_tx_interval: 100000, detection_multiplier: 3,
+        required_min_rx_interval: 100000}
+      ethernet-1/50.0: {admin_state: enable, desired_min_tx_interval: 100000, detection_multiplier: 3,
+        required_min_rx_interval: 100000}
+      system0.0: {admin_state: enable, desired_min_tx_interval: 100000, detection_multiplier: 3,
+        required_min_rx_interval: 100000}
+  interfaces:
+    ethernet-1/49: {admin_state: enable, description: no description}
+    ethernet-1/50: {admin_state: enable, description: no description}
+    irb1: null
+    system0: {admin_state: enable}
+  network_instance:
+    default:
+      autonomous-system: 65001
+      interfaces: [system0.0, ethernet-1/49.0, ethernet-1/50.0]
+      protocols:
+        bgp:
+          group:
+            overlay:
+              enable_bfd: true
+              evpn: {admin_state: enable}
+              fast_failover: true
+              ipv4: {admin_state: disable}
+              local_address: 192.168.255.1
+              local_as: 65501
+              peer_as: 65501
+            spines:
+              description: Peer-group for spine neighbors
+              enable_bfd: true
+              evpn: {admin_state: disable}
+              fast_failover: true
+              ipv4: {admin_state: enable}
+              peer_as: 65100
+          ipv4: {admin_state: enable, multipath: 2}
+          neighbor:
+            100.64.0.16: {peer_group: spines}
+            100.64.1.16: {peer_group: spines}
+            192.168.255.101: {peer_group: overlay}
+            192.168.255.102: {peer_group: overlay}
+      router-id: 192.168.255.1
+  routing_policy:
+    prefix_set:
+      loopbacks:
+        prefix:
+        - {ip-prefix: 192.168.255.0/25, mask-length-range: 32..32}
+  subinterface:
+    ethernet-1/49.0: {ipv4_address: 100.64.0.17/31}
+    ethernet-1/50.0: {ipv4_address: 100.64.1.17/31}
+    system0.0: {ipv4_address: 192.168.255.1/32}
+lab01-l2:
+  bfd:
+    interfaces:
+      ethernet-1/49.0: {admin_state: enable, desired_min_tx_interval: 100000, detection_multiplier: 3,
+        required_min_rx_interval: 100000}
+      ethernet-1/50.0: {admin_state: enable, desired_min_tx_interval: 100000, detection_multiplier: 3,
+        required_min_rx_interval: 100000}
+      system0.0: {admin_state: enable, desired_min_tx_interval: 100000, detection_multiplier: 3,
+        required_min_rx_interval: 100000}
+  interfaces:
+    ethernet-1/49: {admin_state: enable, description: no description}
+    ethernet-1/50: {admin_state: enable, description: no description}
+    irb1: null
+    system0: {admin_state: enable}
+  network_instance:
+    default:
+      autonomous-system: 65002
+      interfaces: [system0.0, ethernet-1/49.0, ethernet-1/50.0]
+      protocols:
+        bgp:
+          group:
+            overlay:
+              enable_bfd: true
+              evpn: {admin_state: enable}
+              fast_failover: true
+              ipv4: {admin_state: disable}
+              local_address: 192.168.255.2
+              local_as: 65501
+              peer_as: 65501
+            spines:
+              description: Peer-group for spine neighbors
+              enable_bfd: true
+              evpn: {admin_state: disable}
+              fast_failover: true
+              ipv4: {admin_state: enable}
+              peer_as: 65100
+          ipv4: {admin_state: enable, multipath: 2}
+          neighbor:
+            100.64.0.18: {peer_group: spines}
+            100.64.1.18: {peer_group: spines}
+            192.168.255.101: {peer_group: overlay}
+            192.168.255.102: {peer_group: overlay}
+      router-id: 192.168.255.2
+  routing_policy:
+    prefix_set:
+      loopbacks:
+        prefix:
+        - {ip-prefix: 192.168.255.0/25, mask-length-range: 32..32}
+  subinterface:
+    ethernet-1/49.0: {ipv4_address: 100.64.0.19/31}
+    ethernet-1/50.0: {ipv4_address: 100.64.1.19/31}
+    system0.0: {ipv4_address: 192.168.255.2/32}
+lab01-s1:
+  bfd:
+    interfaces:
+      ethernet-1/1.0: {admin_state: enable, desired_min_tx_interval: 100000, detection_multiplier: 3,
+        required_min_rx_interval: 100000}
+      ethernet-1/2.0: {admin_state: enable, desired_min_tx_interval: 100000, detection_multiplier: 3,
+        required_min_rx_interval: 100000}
+      system0.0: {admin_state: enable, desired_min_tx_interval: 100000, detection_multiplier: 3,
+        required_min_rx_interval: 100000}
+  interfaces:
+    ethernet-1/1: {admin_state: enable, description: no description}
+    ethernet-1/2: {admin_state: enable, description: no description}
+    system0: {admin_state: enable}
+  network_instance:
+    default:
+      autonomous-system: 65100
+      interfaces: [system0.0, ethernet-1/1.0, ethernet-1/2.0]
+      protocols:
+        bgp:
+          group:
+            dcgws:
+              description: Peer-group for dcgw neighbors
+              enable_bfd: true
+              evpn: {admin_state: disable}
+              fast_failover: true
+              ipv4: {admin_state: enable}
+            leafs:
+              description: Peer-group for leaf neighbors
+              enable_bfd: true
+              evpn: {admin_state: disable}
+              fast_failover: true
+              ipv4: {admin_state: enable}
+            overlay:
+              cluster_id: 192.168.255.101
+              enable_bfd: true
+              evpn: {admin_state: enable}
+              fast_failover: true
+              ipv4: {admin_state: disable}
+              local_address: 192.168.255.101
+              local_as: 65501
+              peer_as: 65501
+          ipv4: {admin_state: enable, multipath: 2}
+          neighbor:
+            100.64.0.17: {peer_as: 65001, peer_group: leafs}
+            100.64.0.19: {peer_as: 65002, peer_group: leafs}
+            192.168.255.1: {peer_group: overlay}
+            192.168.255.2: {peer_group: overlay}
+      router-id: 192.168.255.101
+  routing_policy:
+    prefix_set:
+      loopbacks:
+        prefix:
+        - {ip-prefix: 192.168.255.0/25, mask-length-range: 32..32}
+  subinterface:
+    ethernet-1/1.0: {ipv4_address: 100.64.0.16/31}
+    ethernet-1/2.0: {ipv4_address: 100.64.0.18/31}
+    system0.0: {ipv4_address: 192.168.255.101/32}
+lab01-s2:
+  bfd:
+    interfaces:
+      ethernet-1/1.0: {admin_state: enable, desired_min_tx_interval: 100000, detection_multiplier: 3,
+        required_min_rx_interval: 100000}
+      ethernet-1/2.0: {admin_state: enable, desired_min_tx_interval: 100000, detection_multiplier: 3,
+        required_min_rx_interval: 100000}
+      system0.0: {admin_state: enable, desired_min_tx_interval: 100000, detection_multiplier: 3,
+        required_min_rx_interval: 100000}
+  interfaces:
+    ethernet-1/1: {admin_state: enable, description: no description}
+    ethernet-1/2: {admin_state: enable, description: no description}
+    system0: {admin_state: enable}
+  network_instance:
+    default:
+      autonomous-system: 65100
+      interfaces: [system0.0, ethernet-1/1.0, ethernet-1/2.0]
+      protocols:
+        bgp:
+          group:
+            dcgws:
+              description: Peer-group for dcgw neighbors
+              enable_bfd: true
+              evpn: {admin_state: disable}
+              fast_failover: true
+              ipv4: {admin_state: enable}
+            leafs:
+              description: Peer-group for leaf neighbors
+              enable_bfd: true
+              evpn: {admin_state: disable}
+              fast_failover: true
+              ipv4: {admin_state: enable}
+            overlay:
+              cluster_id: 192.168.255.102
+              enable_bfd: true
+              evpn: {admin_state: enable}
+              fast_failover: true
+              ipv4: {admin_state: disable}
+              local_address: 192.168.255.102
+              local_as: 65501
+              peer_as: 65501
+          ipv4: {admin_state: enable, multipath: 2}
+          neighbor:
+            100.64.1.17: {peer_as: 65001, peer_group: leafs}
+            100.64.1.19: {peer_as: 65002, peer_group: leafs}
+            192.168.255.1: {peer_group: overlay}
+            192.168.255.2: {peer_group: overlay}
+      router-id: 192.168.255.102
+  routing_policy:
+    prefix_set:
+      loopbacks:
+        prefix:
+        - {ip-prefix: 192.168.255.0/25, mask-length-range: 32..32}
+  subinterface:
+    ethernet-1/1.0: {ipv4_address: 100.64.1.16/31}
+    ethernet-1/2.0: {ipv4_address: 100.64.1.18/31}
+    system0.0: {ipv4_address: 192.168.255.102/32}

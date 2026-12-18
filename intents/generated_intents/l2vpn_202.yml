@@ -1,0 +1,8 @@
+dc1-macvrf-202:
+  export_rt: 100:202
+  id: 202
+  import_rt: 100:202
+  interface_list:
+    lab01-l1: [lag2]
+    lab01-l2: [lag2]
+  vlan: 202

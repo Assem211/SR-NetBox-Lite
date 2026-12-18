@@ -1,0 +1,76 @@
+site:
+  name: Site1
+location:
+  name: DC1
+overlay_asn:
+  number: 65501
+devices:
+- name: lab01-l1
+  role_name: leaf
+  type_slug: nokia-7220-ixr-d2l-25-100ge
+  platform_slug: srl
+  management_ip: 172.30.21.11/24
+  asn_number: 65001
+  interfaces:
+  - name: ethernet-1/49
+    ip_address: 100.64.0.17/31
+  - name: ethernet-1/50
+    ip_address: 100.64.1.17/31
+  - name: system0
+    type: virtual
+    ip_address: 192.168.255.1/32
+- name: lab01-l2
+  role_name: leaf
+  type_slug: nokia-7220-ixr-d2l-25-100ge
+  platform_slug: srl
+  management_ip: 172.30.21.12/24
+  asn_number: 65002
+  interfaces:
+  - name: ethernet-1/49
+    ip_address: 100.64.0.19/31
+  - name: ethernet-1/50
+    ip_address: 100.64.1.19/31
+  - name: system0
+    type: virtual
+    ip_address: 192.168.255.2/32
+- name: lab01-s1
+  role_name: spine
+  type_slug: nokia-7220-ixr-d3-32-100ge
+  platform_slug: srl
+  management_ip: 172.30.21.101/24
+  asn_number: 65100
+  interfaces:
+  - name: ethernet-1/1
+    ip_address: 100.64.0.16/31
+  - name: ethernet-1/2
+    ip_address: 100.64.0.18/31
+  - name: system0
+    type: virtual
+    ip_address: 192.168.255.101/32
+- name: lab01-s2
+  role_name: spine
+  type_slug: nokia-7220-ixr-d3-32-100ge
+  platform_slug: srl
+  management_ip: 172.30.21.102/24
+  asn_number: 65100
+  interfaces:
+  - name: ethernet-1/1
+    ip_address: 100.64.1.16/31
+  - name: ethernet-1/2
+    ip_address: 100.64.1.18/31
+  - name: system0
+    type: virtual
+    ip_address: 192.168.255.102/32
+links:
+- endpoints:
+  - lab01-l1:e1-49
+  - lab01-s1:e1-1
+- endpoints:
+  - lab01-l1:e1-50
+  - lab01-s2:e1-1
+- endpoints:
+  - lab01-l2:e1-49
+  - lab01-s1:e1-2
+- endpoints:
+  - lab01-l2:e1-50
+  - lab01-s2:e1-2

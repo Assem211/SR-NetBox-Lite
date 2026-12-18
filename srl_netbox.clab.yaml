@@ -1,0 +1,164 @@
+name: srl_netbox
+prefix: ''
+mgmt:
+  ipv4-subnet: 172.30.21.0/24
+  network: srl_netbox
+topology:
+  kinds:
+    nokia_srlinux:
+      image: ghcr.io/nokia/srlinux:24.7.2
+    linux:
+      image: ghcr.io/hellt/network-multitool
+  nodes:
+    lab01-l1:
+      kind: nokia_srlinux
+      type: ixr-d2
+      mgmt-ipv4: 172.30.21.11
+    lab01-l2:
+      kind: nokia_srlinux
+      type: ixr-d2
+      mgmt-ipv4: 172.30.21.12
+    lab01-s1:
+      kind: nokia_srlinux
+      type: ixr-d3l
+      mgmt-ipv4: 172.30.21.101
+    lab01-s2:
+      kind: nokia_srlinux
+      type: ixr-d3l
+      mgmt-ipv4: 172.30.21.102
+    lab01-client1:
+      kind: linux
+      mgmt-ipv4: 172.30.21.133
+      exec:
+      - ip link add bond0 type bond mode 802.3ad
+      - ip link set addr 00:c1:ab:00:01:21 dev bond0
+      - ip link add link bond0 name bond0.201 type vlan id 201
+      - ip addr add 10.20.1.2/24 dev bond0.201
+      - ip link set eth1 down
+      - ip link set eth2 down
+      - ip link set eth1 master bond0
+      - ip link set eth2 master bond0
+      - ip link set eth1 up
+      - ip link set eth2 up
+      - ip link set bond0 up
+      - ip route add 10.20.2.0/24 via 10.20.1.254
+      image: ghcr.io/hellt/network-multitool:latest
+    lab01-client2:
+      kind: linux
+      mgmt-ipv4: 172.30.21.134
+      exec:
+      - ip link add bond0 type bond mode 802.3ad
+      - ip link set addr 00:c1:ab:00:01:22 dev bond0
+      - ip link add link bond0 name bond0.202 type vlan id 202
+      - ip addr add 10.20.2.2/24 dev bond0.202
+      - ip link set eth1 down
+      - ip link set eth2 down
+      - ip link set eth1 master bond0
+      - ip link set eth2 master bond0
+      - ip link set eth1 up
+      - ip link set eth2 up
+      - ip link set bond0 up
+      - ip route add 10.20.1.0/24 via 10.20.2.254
+      image: ghcr.io/hellt/network-multitool:latest
+    postgres:
+      kind: linux
+      image: docker.io/postgres:17-alpine
+      env:
+        POSTGRES_DB: netbox
+        POSTGRES_USER: postgres
+        POSTGRES_PASSWORD: "REPLACE_WITH_POSTGRES_PASSWORD"
+    netbox:
+      kind: linux
+      image: lscr.io/linuxserver/netbox:4.4.6
+      env:
+        PUID: '0'
+        PGID: '0'
+        TZ: Etc/UTC
+        SKIP_SUPERUSER: 'false'
+        SUPERUSER_EMAIL: admin@admin.com
+        SUPERUSER_NAME: admin
+        SUPERUSER_PASSWORD: "REPLACE_WITH_SUPERUSER_PASSWORD"
+        SUPERUSER_API_TOKEN: "REPLACE_WITH_SUPERUSER_API_TOKEN"
+        ALLOWED_HOST: '*'
+        DB_NAME: netbox
+        DB_USER: postgres
+        DB_PASSWORD: "REPLACE_WITH_DB_PASSWORD"
+        DB_HOST: postgres
+        DB_PORT: '5432'
+        REDIS_HOST: redis
+        REDIS_PORT: '6379'
+      ports:
+      - 127.0.0.1:8000:8000
+      healthcheck:
+        test:
+        - CMD-SHELL
+        - curl -f http://netbox:8000/api/ || exit 1
+        timeout: 10
+        retries: 100
+      stages:
+        create:
+          wait-for:
+          - node: postgres
+            stage: create
+          - node: redis
+            stage: create
+        healthy:
+          exec:
+          - command: bash /config/netbox-init.sh
+            target: container
+            phase: on-exit
+      binds:
+      - config/configuration.py:/config/configuration.py
+      - config/netbox-init.sh:/config/netbox-init.sh
+    netbox_importer:
+      kind: linux
+      image: flosch62/netbox-importer:latest
+      env:
+        REPO_URL: https://github.com/netbox-community/devicetype-library.git
+        NETBOX_URL: http://netbox:8000
+        NETBOX_TOKEN: "REPLACE_WITH_NETBOX_TOKEN"
+        IGNORE_SSL_ERRORS: 'false'
+        VENDORS: Nokia
+      healthcheck:
+        test:
+        - CMD-SHELL
+        - 'wget -qO- --header="Authorization: Token ${NETBOX_TOKEN}" "${NETBOX_URL}/api/dcim/device-types/?slug=nokia-7220-ixr-d2l-25-100ge"
+          | grep -Eq ''"count"[[:space:]]*:[[:space:]]*[1-9][0-9]*'' && wget -qO-
+          --header="Authorization: Token ${NETBOX_TOKEN}" "${NETBOX_URL}/api/dcim/device-types/?slug=nokia-7220-ixr-d3-32-100ge"
+          | grep -Eq ''"count"[[:space:]]*:[[:space:]]*[1-9][0-9]*'''
+        interval: 15
+        timeout: 10
+        retries: 100
+      stages:
+        create:
+          wait-for:
+          - node: netbox
+            stage: healthy
+    redis:
+      kind: linux
+      image: docker.io/valkey/valkey:8.0-alpine
+  links:
+  - endpoints:
+    - lab01-l1:e1-49
+    - lab01-s1:e1-1
+  - endpoints:
+    - lab01-l1:e1-50
+    - lab01-s2:e1-1
+  - endpoints:
+    - lab01-l2:e1-49
+    - lab01-s1:e1-2
+  - endpoints:
+    - lab01-l2:e1-50
+    - lab01-s2:e1-2
+  - endpoints:
+    - lab01-client1:eth1
+    - lab01-l1:e1-1
+  - endpoints:
+    - lab01-client1:eth2
+    - lab01-l2:e1-1
+  - endpoints:
+    - lab01-client2:eth1
+    - lab01-l1:e1-2
+  - endpoints:
+    - lab01-client2:eth2
+    - lab01-l2:e1-2
